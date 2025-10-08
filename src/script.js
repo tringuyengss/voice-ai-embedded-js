@@ -213,7 +213,7 @@ class AICalling {
   }
 
   async #getSessionToken() {
-    const response = await fetch(`${this.#AI_CALLING_URL}/api/session-token`, {
+    const response = await fetch(`${this.#AI_CALLING_URL}/api/v1/session-token`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
