@@ -31,20 +31,25 @@ class AICalling {
       "submit",
       async () => {
         // Don't prevent default - let normal submission proceed
-        await this.handleSubmission(form);
+        await this.#handleSubmission(form);
       },
       false
     );
 
     // Set up input tracking for multi-step forms
     if (this.isMultiStep) {
-      this.setupInputTracking(form);
+      this.#setupInputTracking(form);
     }
 
-    this.log("Initialized");
+    this.#log("Initialized");
   }
 
-  setupInputTracking(form) {
+  // Public method: Get current form state
+  getFormState() {
+    return { ...this.formState };
+  }
+
+  #setupInputTracking(form) {
     // Track changes for all mapped fields
     Object.keys(this.fieldMapping).forEach((fieldKey) => {
       const selector = this.fieldMapping[fieldKey];
@@ -60,7 +65,10 @@ class AICalling {
           ["change", "input", "blur"].forEach((eventType) => {
             field.addEventListener(eventType, () => {
               this.formState[fieldKey] = field.value.trim();
-              this.log(`Field updated: ${fieldKey} =`, this.formState[fieldKey]);
+              this.#log(
+                `Field updated: ${fieldKey} =`,
+                this.formState[fieldKey]
+              );
             });
           });
 
@@ -88,7 +96,7 @@ class AICalling {
         ["change", "input", "blur"].forEach((eventType) => {
           existingField.addEventListener(eventType, () => {
             this.formState[fieldKey] = existingField.value.trim();
-            this.log(`Field updated: ${fieldKey} =`, this.formState[fieldKey]);
+            this.#log(`Field updated: ${fieldKey} =`, this.formState[fieldKey]);
           });
         });
 
@@ -99,42 +107,25 @@ class AICalling {
     });
   }
 
-  async handleSubmission(form) {
+  async #handleSubmission(form) {
     try {
       // Extract and validate data
-      const formData = this.extractFormData(form);
-      this.log("Form data:", formData);
-      const { success, errorMessages } = this.validateData(formData);
+      const formData = this.#extractFormData(form);
+      this.#log("Form data:", formData);
+      const { success, errorMessages } = this.#validateData(formData);
       if (!success) {
         throw new Error(`Invalid form data: ${errorMessages.join(", ")}`);
       }
 
-      const sessionToken = await this.getSessionToken();
-      await this.sendToBackend(formData, sessionToken);
-      this.reset();
+      const sessionToken = await this.#getSessionToken();
+      await this.#sendToBackend(formData, sessionToken);
+      this.#reset();
     } catch (error) {
-      this.log("Error:", error);
+      this.#log("Error:", error);
     }
   }
 
-  async getSessionToken() {
-    const response = await fetch(`${this.#AI_CALLING_URL}/api/session-token`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        public_api_key: this.publicApiKey,
-        domain: window.location.hostname,
-      }),
-    });
-
-    if (!response.ok) throw new Error("Token generation failed");
-    const data = await response.json();
-    return data.token;
-  }
-
-  validateData(data) {
+  #validateData(data) {
     // Basic client-side validation to ensure the data is not empty
     // Server must re-validate
     let errorMessages = [];
@@ -157,39 +148,39 @@ class AICalling {
     return { success: true, errorMessages: [] };
   }
 
-  extractFormData(form) {
+  #extractFormData(form) {
     // For multi-step forms, use formState (works for both DOM-rendered and SPA)
     // For simple forms, query DOM directly
     const data = this.isMultiStep
       ? { ...this.formState }
       : {
-          company_name: this.getFieldValue(
+          company_name: this.#getFieldValue(
             form,
             this.fieldMapping.company_name
           ),
-          full_name: this.getFieldValue(form, this.fieldMapping.full_name),
-          phone: this.getFieldValue(form, this.fieldMapping.phone),
-          email: this.getFieldValue(form, this.fieldMapping.email),
+          full_name: this.#getFieldValue(form, this.fieldMapping.full_name),
+          phone: this.#getFieldValue(form, this.fieldMapping.phone),
+          email: this.#getFieldValue(form, this.fieldMapping.email),
         };
 
     // Sanitize all inputs
     Object.keys(data).forEach((key) => {
       if (typeof data[key] === "string") {
-        data[key] = this.sanitize(data[key]);
+        data[key] = this.#sanitize(data[key]);
       }
     });
 
     return data;
   }
 
-  getFieldValue(form, selector) {
+  #getFieldValue(form, selector) {
     // Query DOM for field value (used for simple forms)
     const field = form.querySelector(selector);
     return field ? field.value.trim() : "";
   }
 
   // XSS prevention and input sanitization
-  sanitize(input) {
+  #sanitize(input) {
     let sanitized = input;
 
     // Remove HTML tags and potentially dangerous characters
@@ -221,7 +212,24 @@ class AICalling {
     return sanitized;
   }
 
-  async sendToBackend(data, token) {
+  async #getSessionToken() {
+    const response = await fetch(`${this.#AI_CALLING_URL}/api/session-token`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        public_api_key: this.publicApiKey,
+        domain: window.location.hostname,
+      }),
+    });
+
+    if (!response.ok) throw new Error("Token generation failed");
+    const data = await response.json();
+    return data.token;
+  }
+
+  async #sendToBackend(data, token) {
     const response = await fetch(`${this.#AI_CALLING_URL}/api/v1/call`, {
       method: "POST",
       headers: {
@@ -239,8 +247,7 @@ class AICalling {
     return response.json();
   }
 
-  // Public method: Cleanup and destroy instance (prevent memory leaks)
-  reset() {
+  #reset() {
     // Disconnect all observers
     this.observers.forEach((observer) => observer.disconnect());
     this.observers = [];
@@ -264,26 +271,18 @@ class AICalling {
             delete field.dataset.aiCallingTracked;
           });
         });
-        
+
         // Re-setup tracking
-        this.setupInputTracking(form);
+        this.#setupInputTracking(form);
       }
     }
 
-    this.log("Instance reset");
+    this.#log("Instance reset");
   }
 
-  log(...args) {
+  #log(...args) {
     if (this.debug) {
       console.log("✨ AI Calling -", ...args);
     }
   }
-
-  // Public method: Get current form state
-  getFormState() {
-    return { ...this.formState };
-  }
 }
-
-// Export for testing
-// export { AICalling };
