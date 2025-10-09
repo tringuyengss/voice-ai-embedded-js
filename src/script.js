@@ -218,16 +218,14 @@ class AICalling {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "X-Public-API-Key": this.publicApiKey,
         },
-        body: JSON.stringify({
-          public_api_key: this.publicApiKey,
-          domain: window.location.hostname,
-        }),
       }
     );
 
-    if (!response.ok) throw new Error("Token generation failed");
     const data = await response.json();
+    if (!response.ok) throw new Error(`Token generation failed: ${data.error}`);
+
     return data.token;
   }
 
@@ -242,11 +240,10 @@ class AICalling {
       signal: AbortSignal.timeout(10000), // 10s timeout
     });
 
-    if (!response.ok) {
-      throw new Error(`Backend error: ${response.status}`);
-    }
+    const data = await response.json();
+    if (!response.ok) throw new Error(`Backend error: ${data.error}`);
 
-    return response.json();
+    return data;
   }
 
   #log(...args) {
