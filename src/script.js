@@ -119,7 +119,6 @@ class AICalling {
 
       const sessionToken = await this.#getSessionToken();
       await this.#sendToBackend(formData, sessionToken);
-      this.#reset();
     } catch (error) {
       this.#log("Error:", error);
     }
@@ -213,16 +212,19 @@ class AICalling {
   }
 
   async #getSessionToken() {
-    const response = await fetch(`${this.#AI_CALLING_URL}/api/v1/session-token`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        public_api_key: this.publicApiKey,
-        domain: window.location.hostname,
-      }),
-    });
+    const response = await fetch(
+      `${this.#AI_CALLING_URL}/api/v1/session-token`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          public_api_key: this.publicApiKey,
+          domain: window.location.hostname,
+        }),
+      }
+    );
 
     if (!response.ok) throw new Error("Token generation failed");
     const data = await response.json();
@@ -245,39 +247,6 @@ class AICalling {
     }
 
     return response.json();
-  }
-
-  #reset() {
-    // Disconnect all observers
-    this.observers.forEach((observer) => observer.disconnect());
-    this.observers = [];
-
-    // Clear form state
-    this.formState = {
-      company_name: "",
-      full_name: "",
-      phone: "",
-      email: "",
-    };
-
-    // Re-setup input tracking for multi-step forms
-    if (this.isMultiStep) {
-      const form = document.querySelector(this.formSelector);
-      if (form) {
-        // Clear tracked flags
-        Object.values(this.fieldMapping).forEach((selector) => {
-          const fields = form.querySelectorAll(selector);
-          fields.forEach((field) => {
-            delete field.dataset.aiCallingTracked;
-          });
-        });
-
-        // Re-setup tracking
-        this.#setupInputTracking(form);
-      }
-    }
-
-    this.#log("Instance reset");
   }
 
   #log(...args) {
