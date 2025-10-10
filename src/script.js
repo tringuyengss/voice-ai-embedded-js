@@ -223,10 +223,10 @@ class AICalling {
       }
     );
 
-    const data = await response.json();
-    if (!response.ok) throw new Error(`Token generation failed: ${data.error}`);
+    const result = await response.json();
+    if (!response.ok) throw new Error(`Token generation failed: ${result.error}`);
 
-    return data.token;
+    return result.token;
   }
 
   async #sendToBackend(data, token) {
@@ -240,10 +240,10 @@ class AICalling {
       signal: AbortSignal.timeout(10000), // 10s timeout
     });
 
-    const data = await response.json();
-    if (!response.ok) throw new Error(`Backend error: ${data.error}`);
+    const result = await response.json();
+    if (!response.ok) throw new Error(`Backend error: ${result.error}`);
 
-    return data;
+    return result;
   }
 
   #log(...args) {
