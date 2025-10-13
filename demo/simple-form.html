@@ -8,17 +8,18 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/script.js"></script>
     <script>
-      // Initialize
+      // スクリプトの初期化
       document.addEventListener("DOMContentLoaded", () => {
         new AICalling({
-          publicApiKey: "1234567890",
-          formSelector: "#contact-form",
-          debug: true,
+          publicApiKey: "pk-N4FHGUYIGm7APiAfvIEZBMshRSZFhxSy8xzaCpaHFv8WFXG9zR_KUxaT99JH2", // あなたの公開APIキー
+          formSelector: "#contact-form", // フォームのセレクター
+          isMultiStep: false, // フォームがマルチステップの場合はtrueに設定してください
+          debug: true, // ブラウザコンソールにデバッグログを表示する場合はtrueに設定してください
           fieldMapping: {
-            full_name: "input[name='full_name']",
-            company_name: "input[name='company_name']",
-            phone: "input[name='phone']",
-            email: "input[name='email']",
+            full_name: "input[name='full_name']", // 氏名フィールドのセレクター
+            company_name: "input[name='company_name']", // 会社名フィールドのセレクター
+            phone: "input[name='phone']", // 電話番号フィールドのセレクター
+            email: "input[name='email']", // メールフィールドのセレクター
           },
         });
       });

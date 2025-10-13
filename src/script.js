@@ -1,5 +1,6 @@
 class AICalling {
-  #AI_CALLING_URL = "https://voice-ai-console-stg.vercel.app";
+  // #AI_CALLING_URL = "https://voice-ai-console-stg.vercel.app";
+  #AI_CALLING_URL = "http://localhost:3000";
 
   constructor(config) {
     this.publicApiKey = config.publicApiKey;
