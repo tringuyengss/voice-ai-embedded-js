@@ -8,11 +8,11 @@ class AICalling {
   constructor(config) {
     // Return existing instance if already created (Singleton pattern)
     if (AICalling.#instance) {
-      this.#log("Returning existing instance");
+      console.log("✨ AI Calling - Returning existing instance");
       return AICalling.#instance;
     }
 
-    this.#log("Creating new instance");
+    console.log("✨ AI Calling - Creating new instance");
 
     this.publicApiKey = config.publicApiKey;
     this.formSelector = config.formSelector;
@@ -20,13 +20,20 @@ class AICalling {
     this.isMultiStep = config.isMultiStep || false;
     this.debug = config.debug || false;
 
+    // Validate fieldMapping
+    try {
+      this.#validateFieldMapping();
+    } catch (error) {
+      this.#log("Error validating field mapping:", error);
+      return;
+    }
+
     // Store form data across steps (for SPA compatibility)
-    this.formState = {
-      company_name: "",
-      full_name: "",
-      phone: "",
-      email: "",
-    };
+    // Initialize formState dynamically based on fieldMapping
+    this.formState = {};
+    Object.keys(this.fieldMapping).forEach((fieldKey) => {
+      this.formState[fieldKey] = "";
+    });
 
     // Store observers for cleanup
     this.observers = [];
@@ -62,6 +69,25 @@ class AICalling {
   // Public method: Get current form state
   getFormState() {
     return { ...this.formState };
+  }
+
+  #validateFieldMapping() {
+    // Only phone field is required
+    if (!this.fieldMapping.phone) {
+      throw new Error("Missing required field in fieldMapping: phone");
+    }
+
+    // Count total fields
+    const totalFields = Object.keys(this.fieldMapping).length;
+
+    // Limit to maximum 11 fields (1 required phone + max 10 optional)
+    if (totalFields > 11) {
+      throw new Error(
+        `Too many fields. Maximum 11 fields allowed (1 required phone + 10 optional fields). You have ${totalFields} fields.`
+      );
+    }
+
+    this.#log(`Validated ${totalFields} fields (${totalFields - 1} optional)`);
   }
 
   #setupInputTracking(form) {
@@ -142,18 +168,10 @@ class AICalling {
   #validateData(data) {
     // Basic client-side validation to ensure the data is not empty
     // Server must re-validate
+    // Only phone field is required
     let errorMessages = [];
     if (!data.phone || data.phone.length < 1) {
       errorMessages.push("Phone number is required");
-    }
-    if (!data.email || data.email.length < 1) {
-      errorMessages.push("Email is required");
-    }
-    if (!data.full_name || data.full_name.length < 1) {
-      errorMessages.push("Full name is required");
-    }
-    if (!data.company_name || data.company_name.length < 1) {
-      errorMessages.push("Company name is required");
     }
     if (errorMessages.length > 0) {
       return { success: false, errorMessages: errorMessages };
@@ -167,15 +185,13 @@ class AICalling {
     // For simple forms, query DOM directly
     const data = this.isMultiStep
       ? { ...this.formState }
-      : {
-          company_name: this.#getFieldValue(
+      : Object.keys(this.fieldMapping).reduce((acc, fieldKey) => {
+          acc[fieldKey] = this.#getFieldValue(
             form,
-            this.fieldMapping.company_name
-          ),
-          full_name: this.#getFieldValue(form, this.fieldMapping.full_name),
-          phone: this.#getFieldValue(form, this.fieldMapping.phone),
-          email: this.#getFieldValue(form, this.fieldMapping.email),
-        };
+            this.fieldMapping[fieldKey]
+          );
+          return acc;
+        }, {});
 
     // Sanitize all inputs
     Object.keys(data).forEach((key) => {
@@ -242,6 +258,8 @@ class AICalling {
     if (!response.ok)
       throw new Error(`Token generation failed: ${result.error}`);
 
+    this.#log("Token generated");
+
     return result.token;
   }
 
@@ -258,6 +276,8 @@ class AICalling {
 
     const result = await response.json();
     if (!response.ok) throw new Error(`Backend error: ${result.error}`);
+
+    this.#log("Data sent to backend");
 
     return result;
   }

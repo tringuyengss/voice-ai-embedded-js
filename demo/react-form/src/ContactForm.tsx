@@ -12,36 +12,19 @@ function ContactForm() {
     email: "",
     phone: "",
     company_name: "",
+    gender: "",
   });
 
   // Handle input changes
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
   };
-
-  useEffect(() => {
-    const initializeAICalling = () => {
-      aiCallingRef.current = new AICalling({
-        publicApiKey:
-          "pk-N4FHGUYIGm7APiAfvIEZBMshRSZFhxSy8xzaCpaHFv8WFXG9zR_KUxaT99JH2",
-        formSelector: "#contact-form",
-        isMultiStep: true,
-        debug: true,
-        fieldMapping: {
-          full_name: "input[name='full_name']",
-          company_name: "input[name='company_name']",
-          phone: "input[name='phone']",
-          email: "input[name='email']",
-        },
-      });
-    };
-
-    initializeAICalling();
-  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,6 +43,27 @@ function ContactForm() {
   };
 
   const progress = (currentStep / totalSteps) * 100;
+
+  useEffect(() => {
+    const initializeAICalling = () => {
+      aiCallingRef.current = new AICalling({
+        publicApiKey:
+          "pk-9Fcz67x5vTft3gw4GEVkklpVLwGeoyHPtKjNzUQlLYJXx_8VLTr234iBrqquq",
+        formSelector: "#contact-form",
+        isMultiStep: true,
+        debug: true,
+        fieldMapping: {
+          full_name: "input[name='full_name']",
+          company_name: "input[name='company_name']",
+          phone: "input[name='phone']",
+          email: "input[name='email']",
+          gender: "select[name='gender']",
+        },
+      });
+    };
+
+    initializeAICalling();
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-6">
@@ -141,6 +145,26 @@ function ContactForm() {
                       required
                       className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 outline-none"
                     />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="gender"
+                      className="block text-sm font-medium text-gray-700 mb-2"
+                    >
+                      Gender *
+                    </label>
+                    <select
+                      name="gender"
+                      id="gender"
+                      value={formData.gender}
+                      onChange={handleInputChange}
+                      required
+                      className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 outline-none"
+                    >
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                    </select>
                   </div>
                 </div>
 
