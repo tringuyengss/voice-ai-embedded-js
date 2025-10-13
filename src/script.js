@@ -1,8 +1,19 @@
 class AICalling {
-  // #AI_CALLING_URL = "https://voice-ai-console-stg.vercel.app";
-  #AI_CALLING_URL = "http://localhost:3000";
+  // Singleton instance
+  static #instance = null;
+
+  #AI_CALLING_URL = "https://voice-ai-console-stg.vercel.app";
+  // #AI_CALLING_URL = "http://localhost:3000";
 
   constructor(config) {
+    // Return existing instance if already created (Singleton pattern)
+    if (AICalling.#instance) {
+      this.#log("Returning existing instance");
+      return AICalling.#instance;
+    }
+
+    this.#log("Creating new instance");
+
     this.publicApiKey = config.publicApiKey;
     this.formSelector = config.formSelector;
     this.fieldMapping = config.fieldMapping;
@@ -19,6 +30,9 @@ class AICalling {
 
     // Store observers for cleanup
     this.observers = [];
+
+    // Store this instance
+    AICalling.#instance = this;
 
     this.init();
   }
@@ -225,7 +239,8 @@ class AICalling {
     );
 
     const result = await response.json();
-    if (!response.ok) throw new Error(`Token generation failed: ${result.error}`);
+    if (!response.ok)
+      throw new Error(`Token generation failed: ${result.error}`);
 
     return result.token;
   }
