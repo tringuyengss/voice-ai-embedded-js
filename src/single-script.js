@@ -14,7 +14,7 @@
   // Append CDN script to head
   var cdnScript = document.createElement("script");
   cdnScript.src =
-    "https://cdn.jsdelivr.net/npm/voice-ai-embedded-js@0.0.1/dist/script.min.js";
+    "https://cdn.jsdelivr.net/gh/tringuyengss/voice-ai-embedded-js/src/script.js";
   cdnScript.setAttribute("data-aicalling-cdn", "true");
   document.head.appendChild(cdnScript);
 
