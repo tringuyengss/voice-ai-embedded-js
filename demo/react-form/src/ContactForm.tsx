@@ -1,9 +1,9 @@
-import { useEffect, useState, useRef } from "react";
+import { useState } from "react";
 
 function ContactForm() {
   const [currentStep, setCurrentStep] = useState(1);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const aiCallingRef = useRef<any | null>(null);
+  // const aiCallingRef = useRef<any | null>(null);
   const totalSteps = 3;
 
   // Form state
@@ -14,6 +14,9 @@ function ContactForm() {
     company_name: "",
     gender: "",
   });
+
+  // Dialog state
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
   // Handle input changes
   const handleInputChange = (
@@ -28,6 +31,23 @@ function ContactForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setShowSuccessDialog(true);
+  };
+
+  const handleReset = () => {
+    setFormData({
+      full_name: "",
+      email: "",
+      phone: "",
+      company_name: "",
+      gender: "",
+    });
+    setCurrentStep(1);
+    setShowSuccessDialog(false);
+  };
+
+  const handleCloseDialog = () => {
+    setShowSuccessDialog(false);
   };
 
   const nextStep = () => {
@@ -44,26 +64,26 @@ function ContactForm() {
 
   const progress = (currentStep / totalSteps) * 100;
 
-  useEffect(() => {
-    const initializeAICalling = () => {
-      aiCallingRef.current = new AICalling({
-        publicApiKey:
-          "pk-9Fcz67x5vTft3gw4GEVkklpVLwGeoyHPtKjNzUQlLYJXx_8VLTr234iBrqquq",
-        formSelector: "#contact-form",
-        isMultiStep: true,
-        debug: true,
-        fieldMapping: {
-          full_name: "input[name='full_name']",
-          company_name: "input[name='company_name']",
-          phone: "input[name='phone']",
-          email: "input[name='email']",
-          gender: "select[name='gender']",
-        },
-      });
-    };
+  // useEffect(() => {
+  //   const initializeAICalling = () => {
+  //     aiCallingRef.current = new AICalling({
+  //       publicApiKey:
+  //         "pk-9Fcz67x5vTft3gw4GEVkklpVLwGeoyHPtKjNzUQlLYJXx_8VLTr234iBrqquq",
+  //       formSelector: "#contact-form",
+  //       isMultiStep: true,
+  //       debug: true,
+  //       fieldMapping: {
+  //         full_name: "input[name='full_name']",
+  //         company_name: "input[name='company_name']",
+  //         phone: "input[name='phone']",
+  //         email: "input[name='email']",
+  //         gender: "select[name='gender']",
+  //       },
+  //     });
+  //   };
 
-    initializeAICalling();
-  }, []);
+  //   initializeAICalling();
+  // }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-6">
@@ -147,7 +167,7 @@ function ContactForm() {
                     />
                   </div>
 
-                  <div>
+                  {/* <div>
                     <label
                       htmlFor="gender"
                       className="block text-sm font-medium text-gray-700 mb-2"
@@ -165,7 +185,7 @@ function ContactForm() {
                       <option value="male">Male</option>
                       <option value="female">Female</option>
                     </select>
-                  </div>
+                  </div> */}
                 </div>
 
                 <div className="flex justify-end mt-6">
@@ -278,13 +298,13 @@ function ContactForm() {
                   </div>
                 </div>
 
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                {/* <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
                   <p className="text-sm text-blue-800">
                     <strong>💡 React SPA Demo:</strong> This form dynamically
                     renders steps using React state. Previous steps are
                     unmounted, but data persists via AICalling!
                   </p>
-                </div>
+                </div> */}
 
                 <div className="flex justify-between mt-6">
                   <button
@@ -306,7 +326,7 @@ function ContactForm() {
           </form>
 
           {/* Debug Panel */}
-          <div className="mt-8 pt-6 border-t border-gray-200">
+          {/* <div className="mt-8 pt-6 border-t border-gray-200">
             <button
               type="button"
               onClick={() => {
@@ -319,9 +339,64 @@ function ContactForm() {
             >
               🐛 Show Form State in Console
             </button>
-          </div>
+          </div> */}
         </div>
       </div>
+
+      {/* Success Dialog */}
+      {showSuccessDialog && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-6 z-50">
+          <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full transform transition-all">
+            <div className="text-center">
+              {/* Success Icon */}
+              <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100 mb-4">
+                <svg
+                  className="h-10 w-10 text-green-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+              </div>
+
+              {/* Title */}
+              <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                Submitted Successfully!
+              </h3>
+
+              {/* Message */}
+              <p className="text-gray-600 mb-6">
+                Your form has been submitted successfully. Thank you for your
+                submission!
+              </p>
+
+              {/* Buttons */}
+              <div className="flex gap-3 justify-center">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transform transition duration-200 hover:scale-[1.02] active:scale-[0.98] shadow-lg"
+                >
+                  Reset Form
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCloseDialog}
+                  className="bg-gray-200 text-gray-700 font-semibold py-3 px-6 rounded-lg hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 transform transition duration-200"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
