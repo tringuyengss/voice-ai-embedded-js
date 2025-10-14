@@ -46,12 +46,14 @@ class AICalling {
 
   async init() {
     const form = document.querySelector(this.formSelector);
+    console.log("🚀 ~ AICalling ~ init ~ form:", form)
     if (!form) return;
 
     // Listen for form submission
     form.addEventListener(
       "submit",
       async () => {
+        this.#log("Form submitted");
         // Don't prevent default - let normal submission proceed
         await this.#handleSubmission(form);
       },
@@ -60,6 +62,7 @@ class AICalling {
 
     // Set up input tracking for multi-step forms
     if (this.isMultiStep) {
+      this.#log("Setting up input tracking for multi-step form");
       this.#setupInputTracking(form);
     }
 
