@@ -45,9 +45,14 @@ class AICalling {
   }
 
   async init() {
-    const form = document.querySelector(this.formSelector);
-    console.log("🚀 ~ AICalling ~ init ~ form:", form)
-    if (!form) return;
+    this.#log(`Initializing AI Calling with form selector: ${this.formSelector}`);
+    
+    // Try to find the form with retry mechanism
+    const form = await this.#queryFormWithRetry(this.formSelector, 5, 200);
+    if (!form) {
+      this.#log(`Cannot find form with selector: ${this.formSelector} after 5 attempts`);
+      return;
+    }
 
     // Listen for form submission
     form.addEventListener(
@@ -67,6 +72,28 @@ class AICalling {
     }
 
     this.#log("Initialized");
+  }
+
+  // Helper method: Query form with retry mechanism
+  async #queryFormWithRetry(selector, maxAttempts = 5, delayMs = 200) {
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      this.#log(`Attempting to find form (attempt ${attempt}/${maxAttempts})`);
+      const form = document.querySelector(selector);
+      
+      if (form) {
+        this.#log(`Form found on attempt ${attempt}`);
+        return form;
+      }
+      
+      // If not found and not the last attempt, wait before retrying
+      if (attempt < maxAttempts) {
+        this.#log(`Form not found, waiting ${delayMs}ms before retry...`);
+        await new Promise(resolve => setTimeout(resolve, delayMs));
+      }
+    }
+    
+    // Form not found after all attempts
+    return null;
   }
 
   // Public method: Get current form state
