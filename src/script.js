@@ -2,7 +2,7 @@ class AICalling {
   // Singleton instance
   static #instance = null;
 
-  #AI_CALLING_URL = "https://con.ai-calling.com"
+  #AI_CALLING_URL = "https://voice-ai-console-stg.vercel.app";
 
   constructor(config) {
     // Return existing instance if already created (Singleton pattern)
