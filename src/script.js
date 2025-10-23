@@ -2,7 +2,7 @@ class AICalling {
   // Singleton instance
   static #instance = null;
 
-  #AI_CALLING_URL = "https://stg.con.ai-calling.com";
+  #AI_CALLING_URL = "http://localhost:3000";
 
   constructor(config) {
     // Return existing instance if already created (Singleton pattern)
